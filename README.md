@@ -2,7 +2,7 @@
 Entity resolution that finds duplicates without merging different entities.
 
 ## Run
-`npm install && npm run dev`, then open http://localhost:3000 (Node 20+).
+ https://merge-safe.vercel.app (Node 20+).
 
 ## How it works
 1. Blocking on name prefix, email and phone.
