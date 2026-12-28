@@ -1,11 +1,18 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring } from "framer-motion";
 import Studio from "@/components/Studio";
 import { useMotion } from "@/lib/useMotion";
 
 const Scene = dynamic(() => import("@/components/Scene"), { ssr: false });
+
+// The 3D background is decoration, so a browser without WebGL still gets the rest of the page.
+class SceneGuard extends Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 function Magnetic({ href, children }: { href: string; children: React.ReactNode }) {
   const x = useMotionValue(0), y = useMotionValue(0);
@@ -48,7 +55,7 @@ export default function Page() {
           </motion.div>
         )}
       </AnimatePresence>
-      <Scene />
+      <SceneGuard><Scene /></SceneGuard>
       <motion.div className="fixed inset-x-0 top-0 z-20 h-1 origin-left bg-[#c8ff2e]" style={{ scaleX: scrollYProgress }} />
       <a href="#studio" className="fixed right-6 top-6 z-10 rounded-full border border-white/30 bg-black/60 px-5 py-2">Try the matcher</a>
       <header className="fixed left-6 top-6 z-10 flex items-center gap-3 text-lg font-bold">
